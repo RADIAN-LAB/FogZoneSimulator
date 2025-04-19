@@ -1,8 +1,10 @@
 from utilize.Algorithms.pso import PSO
+from utilize.Algorithms.dqn import DQN
 from utilize.Algorithms.random import Random
 from utilize.Execution.execut import Execut
 import numpy as np
 from threading import *
+import sys
 
 def specific_resource(id,resource,edge,job):
     current_res=0
@@ -131,11 +133,10 @@ def set_task():
     pass           
 def scheduling(ue_zone,Job_list,Resource_list):
     scheduled_list=[]
-    Rand=PSO()
-    scheduled_list=Rand.initialize_swarm(Resource_list,Job_list,ue_zone)
-  
+    Rand=DQN(Resource_list,Job_list,ue_zone)
     #scheduled_list=Rand.schedul(Job_list,ue_zone,Resource_list)
     del Rand
+    sys.exit("پیام خطا یا هر چیزی که می‌خوای نمایش بدی")
     return scheduled_list
 
 def exec(index,Job_list,inter_time,list_task,ue_zone,scheduled_list,Resource_list,current_times,flags,obj):
