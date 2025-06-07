@@ -1,5 +1,5 @@
 from utilize.Algorithms.pso import PSO
-from utilize.Algorithms.dqn import DQN
+# from utilize.Algorithms.dqn import DQN
 from utilize.Algorithms.random import Random
 from utilize.Execution.execut import Execut
 import numpy as np
@@ -133,7 +133,7 @@ def set_task():
     pass           
 def scheduling(ue_zone,Job_list,Resource_list):
     scheduled_list=[]
-    Rand=DQN(Resource_list,Job_list,ue_zone)
+    Rand=PSO(Resource_list,Job_list,ue_zone)
     #scheduled_list=Rand.schedul(Job_list,ue_zone,Resource_list)
     del Rand
     sys.exit("پیام خطا یا هر چیزی که می‌خوای نمایش بدی")

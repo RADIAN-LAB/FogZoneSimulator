@@ -56,7 +56,6 @@ class Execut:
         if (start_time+process_time)>current_time[index]:
             current_time[index]=(start_time+process_time)
         return current_time[index]#end_time,active_energy,idle_energy,process_cost,transfer_cost,memory_cost
-        
     def Time_exec(self,task,resource): #calculation time of run a job in cpu
         size_run=float(task) * 1000
         process_time = size_run/float(resource)
