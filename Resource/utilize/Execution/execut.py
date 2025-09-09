@@ -12,6 +12,7 @@ class Execut:
         memory_cost=0
         memory=0
         idle_resource_time=0
+        # print(f"Type R :{resource["type"]} with id :{resource["id"]} and time is :{resource["time"]}")
         if float(task["time"])< float(resource["time"]): #this condition achievs start time and idle time for calculates id_energy
             start_time =float(resource["time"])
             queue_time=float(resource["time"])-float(task["time"])
@@ -56,6 +57,7 @@ class Execut:
         if (start_time+process_time)>current_time[index]:
             current_time[index]=(start_time+process_time)
         return current_time[index]#end_time,active_energy,idle_energy,process_cost,transfer_cost,memory_cost
+        
     def Time_exec(self,task,resource): #calculation time of run a job in cpu
         size_run=float(task) * 1000
         process_time = size_run/float(resource)

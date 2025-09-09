@@ -1,22 +1,15 @@
 from utilize.Algorithms.pso import PSO
-from utilize.Algorithms.random import Random
 from utilize.Execution.execut import Execut
 import numpy as np
 from threading import *
-import sys
-
-def specific_resource(id,resource,edge,job):
-    current_res=0
-    length=len(resource)
-    if id==length-1:
-        for i in range(1,len(edge)):
-            if edge[i]["id"]==job[0]:
-                current_res=edge[i]["specif"]
-    else:
-        current_res=resource[id]
-        
-    return current_res                
-    
+# from utilize.Algorithms.DQN.Env.engine import Engine
+def specific_resource(scheduled,resources,edge,job):
+    """
+    id={"type":x , "id":y}
+    """
+    for resource in resources:
+        if resource["type"]==scheduled["type"] and resource["id"]==scheduled["id"]:
+            return resource
 
 def Det_time_inter(task,job,edge): #this function return maximum end time between parents of task 
         tmax=task["time"]
@@ -33,7 +26,7 @@ def Det_time_inter(task,job,edge): #this function return maximum end time betwee
                   
 
 
-def provisioned_resources_list(fog=[],cloud=[]):
+def provisioned_resources_list(fog=[],cloud=[],ue_zones=[]):
         resource_list=[]
         if fog!=[]:
             for numb1 in range(1,len(fog)):
@@ -41,7 +34,7 @@ def provisioned_resources_list(fog=[],cloud=[]):
         if cloud!=[]:
             for numb1 in range(len(cloud)):
                 resource_list.append(cloud[numb1])
-        resource_list.append(0)  
+        resource_list+=[edge["specif"] for edge in ue_zones[1:]] 
         return resource_list          
 #this function list tasks in each workflow according to dependency between them 
 def organiz_task(job):
@@ -50,7 +43,6 @@ def organiz_task(job):
     for numbjob in range(len(job)+1):
         flag = 1
         counter = 0
-
         if len(spare_list) != 0:
             while (flag):
                 for numbspare in range(len(spare_list)):
@@ -63,7 +55,6 @@ def organiz_task(job):
                         counter += 1
                     else:
                         flag = 0
-
                 flag = 0
         if numbjob < len(job):
             if job[numbjob][0]['parentid'] == 0:
@@ -75,10 +66,9 @@ def organiz_task(job):
                 else:
                     spare_list.append(
                         {"id": job[numbjob][0]['id'], "parentid": job[numbjob][0]['parentid']})
-
     return execut_queue                
 """This function creates an execution order of all tasks on all devices"""
-def job_list_task(edge,job):
+def job_list_task(edge,job,list_task):
     execute_list=[]
     for numb_E in range(1, len(edge)):
         execute_list.append({"device_id": edge[numb_E]["id"], "task":organiz_task(
@@ -89,9 +79,10 @@ def job_list_task(edge,job):
                 #this condition job has 2 item ["device_id","task_id"] and functionality this condition is select a job in order
                 if len(execute_list[counter]["task"]) != 0:
                     job.append(([execute_list[counter]["device_id"],execute_list[counter]["task"].pop(0)]))
-                else:
+                if len(list_task)==len(job):
                     break
-                counter += 1           
+                counter += 1
+    
           
 def temp_job_list_task(edge):
     execute_list=[]
@@ -113,8 +104,10 @@ def task_list(edge,list_task):
     device_id=0
     for i in range(1,(len(edge))):
         device_id=edge[i]["id"]
+        print(f"number of device {i} number of task {len(edge[i]["workflow"])}")
         for j in range(len(edge[i]["workflow"])):
-            list_task.append([device_id,edge[i]["workflow"][j][0]])           
+            list_task.append([device_id,edge[i]["workflow"][j][0]])
+    print(f" len of task {len(list_task)}")
 
 def temp_task_list(edge):
     list_task=[]
@@ -132,14 +125,13 @@ def set_task():
     pass           
 def scheduling(ue_zone,Job_list,Resource_list):
     scheduled_list=[]
-    Rand=PSO(Resource_list,Job_list,ue_zone)
-    #scheduled_list=Rand.schedul(Job_list,ue_zone,Resource_list)
-    del Rand
-    sys.exit("پیام خطا یا هر چیزی که می‌خوای نمایش بدی")
+    Cls=PSO()
+    scheduled_list=Cls.run(Resource_list,Job_list,ue_zone)
     return scheduled_list
 
 def exec(index,Job_list,inter_time,list_task,ue_zone,scheduled_list,Resource_list,current_times,flags,obj):
     EX=Execut()
+    list_task[0][1]["makespan"]=1000
     while len(Job_list)>0:
         if flags[index]==0:
             break    
@@ -152,8 +144,6 @@ def exec(index,Job_list,inter_time,list_task,ue_zone,scheduled_list,Resource_lis
      
         index_task=select_task(list_task,Job_list)
         current_edge=ue_zone[Job_list[0][0]+1]['specif']
-        
-       
         Det_time_inter(list_task[index_task][1],Job_list,ue_zone)
         current_resource=specific_resource(scheduled_list[0],Resource_list,ue_zone,Job_list[0])
         current_times[index]=EX.run(index,list_task[index_task][1],current_edge,current_resource,current_times)
@@ -170,11 +160,11 @@ def run(index,zones,ue_zone,clouds,scheduled_list,Job_list,list_task,current_tim
         current_fog_zone=zones[index]
         scheduled_list=scheduled_list[index]
         #this function specifies a list of all resource in each fog zone
-        Resource_list=provisioned_resources_list(current_fog_zone,clouds)
+        Resource_list=provisioned_resources_list(current_fog_zone,clouds,ue_zone)
         #return a list in the form of [[device_id,task_id]]
         task_list(ue_zone,list_task)
         #return a list in the form of [[device_id,task_id]] that selected task in order from each device
-        job_list_task(ue_zone,Job_list)
+        job_list_task(ue_zone,Job_list,list_task)
         scheduled_list.extend(scheduling(ue_zone,Job_list,Resource_list))
         exec(index,Job_list,inter_time,list_task,ue_zone,scheduled_list,Resource_list,current_times,flags,obj)    
     elif add_ue[index]==0:
@@ -184,7 +174,7 @@ def run(index,zones,ue_zone,clouds,scheduled_list,Job_list,list_task,current_tim
         current_fog_zone=zones[index]
         scheduled_list=scheduled_list[index]
         #this function specifies a list of all resource in each fog zone
-        Resource_list=provisioned_resources_list(current_fog_zone,clouds)
+        Resource_list=provisioned_resources_list(current_fog_zone,clouds,ue_zone)
         exec(index,Job_list,inter_time,list_task,ue_zone,scheduled_list,Resource_list,current_times,flags,obj)
     elif add_ue[index]==1:
         ue_zone.append(new_device)
@@ -195,7 +185,7 @@ def run(index,zones,ue_zone,clouds,scheduled_list,Job_list,list_task,current_tim
         scheduled_list=scheduled_list[index]
         temp_list_task=temp_task_list(new_device)
         temp_joblist=temp_job_list_task(new_device)
-        Resource_list=provisioned_resources_list(current_fog_zone,clouds)
+        Resource_list=provisioned_resources_list(current_fog_zone,clouds,ue_zone)
         temp_scheduled_list=scheduling(ue_zone,temp_joblist,Resource_list)
         Job_list.extend(temp_joblist)
         list_task.extend(temp_list_task)

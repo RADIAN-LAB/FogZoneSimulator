@@ -13,8 +13,8 @@ def run_script(script_path):
     process.wait()
   
 def start_programs_2_and_3():
-    program3 = subprocess.Popen(['python', os.getcwd()+'\\Resource\\main.py'], shell=True)
     program2 = subprocess.Popen(['python', os.getcwd()+'\\Broker\\main.py'], shell=True)
+    program3 = subprocess.Popen(['python', os.getcwd()+'\\Resource\\main.py'], shell=True)
     return program2, program3
 
 # Function to kill programs 2 and 3
