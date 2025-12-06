@@ -1,0 +1,62 @@
+globals:
+  repeat: 1
+  offloading: 6
+
+zones:
+  - zone: true
+    repeating : 1
+    ue:
+      devices:
+        - device : true
+          specif :
+            mips: 1000
+            ratepermipscost: 0.6
+            con_pow_active: 800
+            con_pow_idle: 300
+            down_bw: 500
+            down_cost: 0.2
+            down_eng: 100
+            up_bw: 500
+            up_cost: 0.2
+            up_eng: 100
+            memory_size: 0
+            memory_cost: 0
+        - device : true  
+      add_devices: []
+        # - device : true
+    fogs:
+      devices:
+        - device : true
+          repeating: 6
+          specif :
+            mips: 1258555588
+            ratepermipscost: 0.48
+            con_pow_active: 500
+            con_pow_idle: 200
+            down_bw: 900
+            down_cost: 0.1
+            down_eng: 50
+            up_bw: 900
+            up_cost: 0.1
+            up_eng: 50
+            memory_size: 0
+            memory_cost: 0
+        - device : true
+
+clouds:
+  - device : true
+    specif :
+      mips: 10000
+      ratepermipscost: 0.12
+      con_pow_active: 2000
+      con_pow_idle: 1000
+      down_bw: 10000
+      down_cost: 0.05
+      down_eng: 20
+      up_bw: 10000
+      up_cost: 0.05
+      up_eng: 20
+      memory_size: 0
+      memory_cost: 0
+  - device : true
+    repeating: 2

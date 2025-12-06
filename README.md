@@ -232,3 +232,260 @@ This simulator is designed for research in:
 4. Add tests for new functionality
 5. Submit a pull request
 
+
+
+# 📘 Configuration Guide
+
+This document describes how to define and use the main configuration file (`config.yaml`) used to run the simulator.
+It explains the structure of the YAML file, its relation to Pydantic models, and how to load it programmatically.
+
+---
+
+## 🧠 Overview
+
+The `config.yaml` file defines all the parameters required to initialize and run the simulation environment.
+It includes **global simulation settings**, **zones** (with UEs and fog nodes), and **cloud resources**.
+
+The file is parsed and validated using the `Configuration` Pydantic model:
+
+```python
+import yaml
+from models.configuration import Configuration
+
+with open("config.yaml", "r") as f:
+    file = f.read()
+
+config = Configuration(**yaml.safe_load(file))
+```
+
+---
+
+## 🔧 Global Structure
+
+The YAML file contains the following top-level sections:
+
+| Key       | Type                                    | Description                              |
+| --------- | --------------------------------------- | ---------------------------------------- |
+| `globals` | `GlobalConfiguration`                   | General simulation parameters.           |
+| `zones`   | `List[ZoneConfiguration]`               | Zone definitions including UEs and fogs. |
+| `clouds`  | `List[CloudConfiguration]` *(optional)* | List of global cloud devices.            |
+
+---
+
+## 🌍 globals
+
+Defines simulation-wide parameters that control repetition and offloading behavior.
+
+| Field        | Type  | Description                               |
+| ------------ | ----- | ----------------------------------------- |
+| `repeat`     | `int` | Number of times to repeat the simulation. |
+| `offloading` | `int` | Offloading policy or level indicator.     |
+
+**Example:**
+
+```yaml
+globals:
+  repeat: 1
+  offloading: 6
+```
+
+---
+
+## 🏙 zones
+
+Each zone represents a portion of the simulated environment that can contain **UEs (User Equipments)** and **Fog nodes**.
+
+| Field       | Type                            | Description                                       |
+| ----------- | ------------------------------- | ------------------------------------------------- |
+| `zone`      | `bool`                          | Whether this zone is active.                      |
+| `repeating` | `int` *(optional, default=1)*   | How many times to repeat this zone configuration. |
+| `ue`        | `UeConfiguration` *(optional)*  | Defines UE devices.                               |
+| `fogs`      | `FogConfiguration` *(optional)* | Defines fog nodes.                                |
+
+**Example:**
+
+```yaml
+zones:
+  - zone: true
+    repeating: 1
+    ue:
+      devices:
+        - device: true
+          specif:
+            mips: 1000
+            ratepermipscost: 0.6
+            con_pow_active: 800
+            con_pow_idle: 300
+            down_bw: 500
+            down_cost: 0.2
+            up_bw: 500
+            up_cost: 0.2
+        - device: true
+      add_devices:
+        - device: true
+    fogs:
+      devices:
+        - device: true
+          repeating: 6
+          specif:
+            mips: 1500
+            ratepermipscost: 0.48
+            con_pow_active: 500
+            con_pow_idle: 200
+            down_bw: 900
+            down_cost: 0.1
+            up_bw: 900
+            up_cost: 0.1
+        - device: true
+```
+
+---
+
+## 📱 UE Configuration
+
+UE (User Equipment) configuration defines devices that represent end users or edge-level entities.
+
+| Field         | Type                                        | Description                                 |
+| ------------- | ------------------------------------------- | ------------------------------------------- |
+| `devices`     | `List[UeDevicesConfiguration]`              | List of UE devices.                         |
+| `add_devices` | `List[UeDevicesConfiguration]` *(optional)* | Additional devices to be dynamically added. |
+
+### `UeDevicesConfiguration` Fields
+
+| Field           | Type                          | Description                           |
+| --------------- | ----------------------------- | ------------------------------------- |
+| `device`        | `bool`                        | Whether this UE device is active.     |
+| `id`            | `int` *(optional)*            | Unique device ID.                     |
+| `repeating`     | `int` *(default=1)*           | Number of repetitions for this UE.    |
+| `parentid`      | `int` *(optional)*            | Parent device ID if hierarchical.     |
+| `inter_time`    | `float` *(optional)*          | Interaction or inter-arrival time.    |
+| `specif`        | `DeviceSpecificConfiguration` | Technical specifications (see below). |
+| `workflow`      | `list` *(optional)*           | Task workflow definition.             |
+| `workflow_name` | `str` *(optional)*            | Name of the workflow preset.          |
+
+---
+
+## ☁️ Fog and Cloud Configuration
+
+Fog and cloud sections define intermediate and central computing resources respectively.
+
+### Common Fields
+
+| Field       | Type                          | Description                                        |
+| ----------- | ----------------------------- | -------------------------------------------------- |
+| `device`    | `bool`                        | Whether the resource is active.                    |
+| `repeating` | `int` *(default=1)*           | Number of identical instances.                     |
+| `specif`    | `DeviceSpecificConfiguration` | Defines computational and network characteristics. |
+
+### Fog Example
+
+```yaml
+fogs:
+  devices:
+    - device: true
+      repeating: 3
+      specif:
+        mips: 2000
+        ratepermipscost: 0.4
+```
+
+### Cloud Example
+
+```yaml
+clouds:
+  - device: true
+    repeating: 2
+    specif:
+      mips: 10000
+      ratepermipscost: 0.12
+      con_pow_active: 2000
+      con_pow_idle: 1000
+      down_bw: 10000
+      down_cost: 0.05
+      up_bw: 10000
+      up_cost: 0.05
+```
+
+---
+
+## ⚙️ DeviceSpecificConfiguration
+
+This section provides the detailed technical parameters of each device.
+
+| Field                   | Type                 | Description                                         |
+| ----------------------- | -------------------- | --------------------------------------------------- |
+| `mips`                  | `float`              | Processing power (Million Instructions Per Second). |
+| `ratepermipscost`       | `float`              | Cost per MIPS unit.                                 |
+| `con_pow_active`        | `float`              | Power consumption during active computation.        |
+| `con_pow_idle`          | `float`              | Power consumption when idle.                        |
+| `down_bw` / `up_bw`     | `float`              | Download / Upload bandwidth (Mbps).                 |
+| `down_cost` / `up_cost` | `float`              | Cost per unit of data transferred.                  |
+| `down_eng` / `up_eng`   | `float`              | Energy consumption for data transfer.               |
+| `memory_size`           | `float`              | Device memory size.                                 |
+| `memory_cost`           | `float`              | Memory cost per unit.                               |
+| `exist_flag`            | `float` *(optional)* | Availability flag for device presence.              |
+| `task_exec_cost`        | `float` *(optional)* | Task execution cost.                                |
+| `cost_transfer`         | `float` *(optional)* | Data transfer cost.                                 |
+| `inter_time`            | `float` *(optional)* | Time interval or delay parameter.                   |
+
+---
+
+## ✅ Minimal Example
+
+A minimal but valid configuration file:
+
+```yaml
+globals:
+  repeat: 1
+  offloading: 6
+
+zones:
+  - zone: true
+    ue:
+      devices:
+        - device: true
+          specif:
+            mips: 1000
+            ratepermipscost: 0.5
+
+clouds:
+  - device: true
+    specif:
+      mips: 8000
+      ratepermipscost: 0.1
+```
+
+---
+
+## 🧩 Model Hierarchy Diagram
+
+```
+Configuration
+├── globals : GlobalConfiguration
+├── zones : List[ZoneConfiguration]
+│   ├── ue : UeConfiguration
+│   │   ├── devices : List[UeDevicesConfiguration]
+│   │   └── add_devices : List[UeDevicesConfiguration]
+│   └── fogs : FogConfiguration
+│       └── devices : List[FogDeviceConfiguration]
+└── clouds : List[CloudConfiguration]
+```
+
+---
+
+## ⚠️ Notes
+
+* Boolean `device` flags enable or disable a resource.
+* The `repeating` field simplifies creating multiple identical devices.
+* Ensure consistent units across numeric fields (e.g., cost, bandwidth, MIPS).
+* All data is automatically validated through Pydantic models.
+* Missing optional fields are replaced by defaults defined in the models.
+
+---
+
+**Author:** *Configuration Module Documentation*
+**File:** `config.yaml`
+**Model:** `Configuration` (Pydantic)
+
+---
+
