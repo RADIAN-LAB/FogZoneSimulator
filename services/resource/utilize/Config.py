@@ -13,8 +13,9 @@ class Config(CF):
 
     def create_fog_zone(self) -> Generator[FogConfiguration]:
         for zone in self.configs.zones:
-            if zone.zone and zone.fogs!=[]:
-                yield zone.fogs
+            for _ in range(zone.repeating):
+                if zone.zone and zone.fogs!=[]:
+                    yield zone.fogs
 
     def create_fog_device_in_zone(self, fogs: FogConfiguration) -> Generator[DeviceSpecificConfiguration]:
             for fog in fogs.devices:

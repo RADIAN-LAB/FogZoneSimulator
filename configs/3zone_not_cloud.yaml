@@ -1,0 +1,67 @@
+description: "In this example, there are three zones, two of which are similar. In one of them, there are 4 UE devices with the same specifications, with the workflow montage_200 and six fog sources with the same specifications, and in the other two, there are eight UE devices with the same specifications, 3 fog sources with different specifications, and no cloud sources in them."
+globals:
+  repeat: 1
+  offloading: 6
+
+zones:
+  - zone: true
+    repeating : 1
+    ue:
+      devices:
+        - device : true
+          repeat: 4
+          specif :
+            mips: 1000
+            ratepermipscost: 0.6
+            con_pow_active: 800
+            con_pow_idle: 300
+            down_bw: 500
+            down_cost: 0.2
+            down_eng: 100
+            up_bw: 500
+            up_cost: 0.2
+            up_eng: 100
+            memory_size: 0
+            memory_cost: 0
+        - device : true  
+      add_devices: []
+        # - device : true
+    fogs:
+      devices:
+        - device : true
+          repeating: 6
+          specif :
+            mips: 1500
+            ratepermipscost: 0.48
+            con_pow_active: 500
+            con_pow_idle: 200
+            down_bw: 900
+            down_cost: 0.1
+            down_eng: 50
+            up_bw: 900
+            up_cost: 0.1
+            up_eng: 50
+            memory_size: 0
+            memory_cost: 0
+        - device : true
+
+  - zone: true
+    repeating: 2
+    ue:
+      devices:
+        - device: true
+          repeating: 8
+          workflow_name: Montage_60
+
+    fogs:
+      devices:
+        - device: true
+          specif:
+            mips: 2500
+
+        - device: true
+          repeating: 3
+          specif:
+            mips: 2000
+          
+clouds: []

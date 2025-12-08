@@ -1,3 +1,7 @@
-UE/OutputFile
+OutputFile
+/OutputFile
+/OutputFile/
+OutputFile/
+
 **/__pycache__/
 fogZoneSim.code-workspace

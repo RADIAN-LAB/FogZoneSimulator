@@ -31,6 +31,5 @@ class Fog_broker:
             for index , zone in enumerate(self.configs.create_fog_zone()):
 
                 fog_zone_list.append(fog.create_fog_device(zone = zone , id=index, alg=alg))
-                
 
             return fog_zone_list
